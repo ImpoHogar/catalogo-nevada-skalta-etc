@@ -7,8 +7,17 @@
 
 const qtyMap = {};
 
+// Tope: nunca mas de lo disponible en bodega (stock en vivo / stock.js).
+function stockMax(id) {
+  const p = PRODUCTS_BY_ID[id];
+  return p ? Math.max(0, parseInt(p.stock) || 0) : 0;
+}
+
 function setQty(id, val) {
-  const v = Math.max(0, parseInt(val) || 0);
+  let v = Math.max(0, parseInt(val) || 0);
+  const max = stockMax(id);
+  const recortado = v > max;
+  if (recortado) v = max;
   const prev = qtyMap[id] || 0;
   if (v > 0) qtyMap[id] = v; else delete qtyMap[id];
   // El mismo producto puede estar a la vez en el listado, en carriles y en
@@ -23,6 +32,9 @@ function setQty(id, val) {
   if (typeof refreshLightboxQty === 'function') refreshLightboxQty(id);
   saveCartToStorage();
   updateOrderBar();
+  if (recortado && !window.__bulkCart && typeof notify === 'function') {
+    notify(max > 0 ? `Solo hay ${max.toLocaleString('es-CR')} ${max === 1 ? 'unidad disponible' : 'unidades disponibles'} de este producto.` : 'Este producto está agotado por ahora.', true);
+  }
 }
 
 function changeQty(id, delta) {
@@ -185,7 +197,7 @@ function renderOrderReview() {
       <div class="oe-actions"><button type="button" class="btn btn-outline" onclick="closeOrderReview();openOrderHistory()">${ICONS.clock}Historial de pedidos</button><a class="btn btn-primary" href="#/todo" onclick="closeOrderReview()">Ver el catálogo</a></div></div>`;
   } else {
     let lastBrand = '';
-    list.innerHTML = (shortages.length ? `<div class="order-alert">${ICONS.warn}<span><b>${plural(shortages.length, 'producto tiene', 'productos tienen')} disponibilidad limitada.</b> Puedes ajustar la cantidad o dejarla: tu vendedor te confirma.</span></div>` : '') +
+    list.innerHTML = (shortages.length ? `<div class="order-alert">${ICONS.warn}<span><b>${plural(shortages.length, 'producto tiene', 'productos tienen')} disponibilidad limitada.</b> El inventario cambió desde que los agregaste: ajusta la cantidad a lo disponible.</span></div>` : '') +
       items.map(p => {
         const head = p.brand !== lastBrand ? `<div class="oi-group">${escapeHtml(p.brand)}<span>${items.filter(x => x.brand === p.brand).length}</span></div>` : '';
         lastBrand = p.brand;
