@@ -127,6 +127,9 @@ let pdpQty = 1;
 function pdpQtyChange(delta) { pdpSetQty(pdpQty + delta); }
 function pdpSetQty(v) {
   pdpQty = Math.max(1, parseInt(v) || 1);
+  // No se puede elegir mas de lo que queda disponible (descontando lo que ya esta en el pedido).
+  const pp = PRODUCTS_BY_ID[lightboxState.pid];
+  if (pp) pdpQty = Math.min(pdpQty, Math.max(1, (parseInt(pp.stock) || 0) - (qtyMap[pp.id] || 0)));
   const i = document.getElementById('pdpQty');
   if (i) i.value = pdpQty;
   document.querySelectorAll('[data-pdp-qty]').forEach(x => { x.value = pdpQty; });
@@ -137,9 +140,12 @@ function pdpRefreshHint() {
   const h = document.getElementById('pdpQtyHint');
   if (!p || !h) return;
   const st = parseInt(p.stock) || 0;
-  const total = pdpQty + (qtyMap[p.id] || 0);
-  h.hidden = total <= st;
-  h.innerHTML = `${ICONS.warn}Disponibilidad limitada: hay ${st.toLocaleString('es-CR')} ${st === 1 ? 'unidad' : 'unidades'}. Puedes pedirlas igual y tu vendedor te confirma.`;
+  const enPedido = qtyMap[p.id] || 0;
+  const total = pdpQty + enPedido;
+  h.hidden = st <= 0 || total < st;
+  h.innerHTML = enPedido >= st
+    ? `${ICONS.warn}Ya tienes en tu pedido las ${st.toLocaleString('es-CR')} ${st === 1 ? 'unidad disponible' : 'unidades disponibles'}.`
+    : `${ICONS.warn}Máximo disponible: ${st.toLocaleString('es-CR')} ${st === 1 ? 'unidad' : 'unidades'}${enPedido ? ` (ya tienes ${enPedido.toLocaleString('es-CR')} en tu pedido)` : ''}.`;
 }
 function pdpAddToOrder() {
   const p = PRODUCTS_BY_ID[lightboxState.pid];

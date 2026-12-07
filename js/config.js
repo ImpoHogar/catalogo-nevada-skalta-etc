@@ -165,7 +165,7 @@ const VOLUMEN_NIVEL_INICIAL = 50;
 //                   437 -> "+430", 5.312 -> "+5.300", 143.420 -> "+140.000".
 //   'exacto'     -> siempre el numero exacto de stock.js.
 // (Pocas unidades = LOW_STOCK, en js/ui.js.)
-const STOCK_MODO = 'aproximado';
+const STOCK_MODO = 'exacto';
 const STOCK_TOPE_VISIBLE = 100;
 
 // ------------------------------------------------------------
