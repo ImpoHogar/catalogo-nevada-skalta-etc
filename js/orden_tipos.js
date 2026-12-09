@@ -51,7 +51,7 @@ function tipoGrupo(p) {
     else if (/SHAMP|\bSHP\b|CHAMP/.test(n)) g = 'Shampoos';
     else if (/ACONDI|\bACD\b|CONDITIONER/.test(n)) g = 'Acondicionadores';
     else if (/\bGEL\b/.test(n)) g = 'Geles';
-    else if (tipoTamano(p) >= 900 && /TRAT|CREMA|MASCARILLA/.test(n)) g = 'Tratamientos y cremas 1 kg';
+    else if (tipoTamano(p) >= 900 && /TRAT|CREMA|MASCARILLA|GELATINA/.test(n)) g = 'Tratamientos y cremas 1 kg';
     else if (t === 'Peinado y definición') {
       if (/\bGEL\b/.test(n)) g = 'Geles';
       else if (/PEINAR|PENTEAR|LEAVE/.test(n)) g = 'Cremas para peinar';
