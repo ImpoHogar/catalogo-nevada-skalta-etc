@@ -10,10 +10,23 @@
 #
 #  Uso: doble clic en exportar_no_catalogo.bat
 #  Resultado: articulos_no_catalogo.xlsx en esta misma carpeta.
+#
+#  Revision mensual (-Mensual, la usa la tarea programada que instala
+#  instalar_revision_mensual.bat): guarda el Excel en el Escritorio,
+#  carpeta "Catalogo Nevada - pendientes", con la fecha en el nombre
+#  (pendientes_AAAA-MM-DD.xlsx), y lo abre.
+#
+#  Hojas del Excel:
+#    "Marcas del catalogo": articulos de marcas que ya estan en el
+#                           catalogo (Nevada, Skala, Tree Hut, ...).
+#    "Otras marcas":        el resto (perfumeria, articulos internos,
+#                           marcas nuevas), para revisar aparte.
 # ============================================================
-param([string]$Catalogo)
+param([string]$Catalogo, [switch]$Mensual)
 $ErrorActionPreference = 'Stop'
 $aqui = Split-Path -Parent $MyInvocation.MyCommand.Path
+$log = Join-Path $aqui 'revision_mensual.log'
+function Anotar($t) { if ($Mensual) { try { Add-Content -Path $log -Value ((Get-Date -Format 'yyyy-MM-dd HH:mm') + '  ' + $t) } catch {} } }
 
 try {
   $cfgPath = Join-Path $aqui 'config.json'
@@ -34,6 +47,27 @@ try {
   }
   $enCatalogo = @{}
   foreach ($m in [regex]::Matches($js, '"code"\s*:\s*"([^"]+)"')) { $enCatalogo[$m.Groups[1].Value] = $true }
+  # Marcas del catalogo (para separar perfumeria y lo que no es de este catalogo).
+  function Norm($t) { return ((([string]$t).Normalize([Text.NormalizationForm]::FormD) -replace '\p{Mn}', '').ToUpperInvariant() -replace '[^A-Z0-9]+', ' ').Trim() }
+  $marcasCat = @{}
+  foreach ($m in [regex]::Matches($js, '"brand"\s*:\s*"([^"]+)"')) { $marcasCat[(Norm $m.Groups[1].Value)] = $m.Groups[1].Value }
+  # Prefijo del codigo de barras (8 digitos) -> marca, solo si es de una sola marca.
+  $prefijo = @{}
+  foreach ($m in [regex]::Matches($js, '"brand"\s*:\s*"([^"]+)"\s*,\s*"code"\s*:\s*"(\d{12,14})"')) {
+    $k = $m.Groups[2].Value.Substring(0, 8); $v = $m.Groups[1].Value
+    if (-not $prefijo.ContainsKey($k)) { $prefijo[$k] = $v } elseif ($prefijo[$k] -ne $v) { $prefijo[$k] = '' }
+  }
+  $alias = @{ 'ARGON' = 'ARGOM'; 'EQUALBERRY' = 'EQQUALBERRY'; 'KARA' = 'KARA BEAUTY'; 'TREEHUT' = 'TREE HUT' }
+  function MarcaCatalogo($marcaSis, $desc, $code) {
+    $mb = Norm $marcaSis
+    if ($alias.ContainsKey($mb)) { $mb = Norm $alias[$mb] }
+    if ($mb -and $marcasCat.ContainsKey($mb)) { return $marcasCat[$mb] }
+    $d = ' ' + (Norm $desc) + ' '
+    foreach ($k in $marcasCat.Keys) { if ($k.Length -ge 4 -and $d.Contains(' ' + $k + ' ')) { return $marcasCat[$k] } }
+    if ($code -match '^\d{12,14}$') { $p = $code.Substring(0, 8); if ($prefijo.ContainsKey($p) -and $prefijo[$p]) { return $prefijo[$p] } }
+    return ''
+  }
+
   if ($enCatalogo.Count -lt 500) { throw "Solo se encontraron $($enCatalogo.Count) codigos en el catalogo publicado. Revisa la conexion." }
   Write-Host ("  {0} codigos en el catalogo." -f $enCatalogo.Count)
 
@@ -92,34 +126,53 @@ try {
     if ($enCatalogo.ContainsKey($code)) { continue }
     $q = [Math]::Round([double](Num $base 'CANTIDAD'))
     if ($q -le 0) { continue }
-    [void]$filas.Add([pscustomobject]@{ Codigo = $code; Descripcion = (Txt $base 'ARTICULO'); Marca = (Txt $base 'MARCA'); Cantidad = [int64]$q })
+    $desc = Txt $base 'ARTICULO'; $marca = Txt $base 'MARCA'
+    [void]$filas.Add([pscustomobject]@{ Codigo = $code; Descripcion = $desc; Marca = $marca; MarcaCat = (MarcaCatalogo $marca $desc $code); Cantidad = [int64]$q })
   }
-  $filas = @($filas | Sort-Object Marca, Descripcion)
-  Write-Host ("  {0} articulos con existencia que no estan en el catalogo." -f $filas.Count)
+  $deMarcas = @($filas | Where-Object { $_.MarcaCat } | Sort-Object MarcaCat, @{ Expression = 'Cantidad'; Descending = $true }, Descripcion)
+  $otras = @($filas | Where-Object { -not $_.MarcaCat } | Sort-Object Marca, Descripcion)
+  Write-Host ("  {0} articulos con existencia que no estan en el catalogo: {1} de marcas del catalogo y {2} de otras marcas." -f $filas.Count, $deMarcas.Count, $otras.Count)
 
   # ---------- Excel (.xlsx) sin necesitar Excel instalado ----------
   function X($s) { return [Security.SecurityElement]::Escape([string]$s) }
   function Celda($ref, $s) { return '<c r="' + $ref + '" t="inlineStr"><is><t xml:space="preserve">' + (X $s) + '</t></is></c>' }
-  $sb = New-Object Text.StringBuilder
-  [void]$sb.Append('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="18" customWidth="1"/><col min="2" max="2" width="60" customWidth="1"/><col min="3" max="3" width="20" customWidth="1"/><col min="4" max="4" width="11" customWidth="1"/></cols><sheetData>')
-  [void]$sb.Append('<row r="1">' + (Celda 'A1' 'Codigo de barras') + (Celda 'B1' 'Descripcion') + (Celda 'C1' 'Marca') + (Celda 'D1' 'Cantidad') + '</row>')
-  $n = 1
-  foreach ($f in $filas) {
-    $n++
-    [void]$sb.Append('<row r="' + $n + '">' + (Celda "A$n" $f.Codigo) + (Celda "B$n" $f.Descripcion) + (Celda "C$n" $f.Marca) + '<c r="D' + $n + '"><v>' + $f.Cantidad + '</v></c></row>')
+  function Hoja($lista, $conMarcaCat) {
+    $sb = New-Object Text.StringBuilder
+    [void]$sb.Append('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="18" customWidth="1"/><col min="2" max="2" width="60" customWidth="1"/><col min="3" max="3" width="20" customWidth="1"/><col min="4" max="4" width="11" customWidth="1"/></cols><sheetData>')
+    $titMarca = if ($conMarcaCat) { 'Marca' } else { 'Marca (sistema)' }
+    [void]$sb.Append('<row r="1">' + (Celda 'A1' 'Codigo de barras') + (Celda 'B1' 'Descripcion') + (Celda 'C1' $titMarca) + (Celda 'D1' 'Cantidad') + '</row>')
+    $n = 1
+    foreach ($f in $lista) {
+      $n++
+      $mc = if ($conMarcaCat) { $f.MarcaCat } else { $f.Marca }
+      [void]$sb.Append('<row r="' + $n + '">' + (Celda "A$n" $f.Codigo) + (Celda "B$n" $f.Descripcion) + (Celda "C$n" $mc) + '<c r="D' + $n + '"><v>' + $f.Cantidad + '</v></c></row>')
+    }
+    [void]$sb.Append('</sheetData><autoFilter ref="A1:D' + $n + '"/></worksheet>')
+    return @{ xml = $sb.ToString(); n = $n }
   }
-  [void]$sb.Append('</sheetData><autoFilter ref="A1:D' + $n + '"/></worksheet>')
+  $h1 = Hoja $deMarcas $true
+  $h2 = Hoja $otras $false
 
   $partes = [ordered]@{
-    '[Content_Types].xml'        = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'
+    '[Content_Types].xml'        = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'
     '_rels/.rels'                = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'
-    'xl/workbook.xml'            = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="No en catalogo" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">''No en catalogo''!$A$1:$D$' + $n + '</definedName></definedNames></workbook>'
-    'xl/_rels/workbook.xml.rels' = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'
-    'xl/worksheets/sheet1.xml'   = $sb.ToString()
+    'xl/workbook.xml'            = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Marcas del catalogo" sheetId="1" r:id="rId1"/><sheet name="Otras marcas" sheetId="2" r:id="rId2"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">''Marcas del catalogo''!$A$1:$D$' + $h1.n + '</definedName><definedName name="_xlnm._FilterDatabase" localSheetId="1" hidden="1">''Otras marcas''!$A$1:$D$' + $h2.n + '</definedName></definedNames></workbook>'
+    'xl/_rels/workbook.xml.rels' = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/></Relationships>'
+    'xl/worksheets/sheet1.xml'   = $h1.xml
+    'xl/worksheets/sheet2.xml'   = $h2.xml
   }
   Add-Type -AssemblyName System.IO.Compression
-  $salida = Join-Path $aqui 'articulos_no_catalogo.xlsx'
-  if (Test-Path $salida) { Remove-Item $salida -Force }
+  if ($Mensual) {
+    $carpeta = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Catalogo Nevada - pendientes'
+    if (-not (Test-Path $carpeta)) { New-Item -ItemType Directory -Path $carpeta | Out-Null }
+    $salida = Join-Path $carpeta ('pendientes_' + (Get-Date -Format 'yyyy-MM-dd') + '.xlsx')
+  } else {
+    $salida = Join-Path $aqui 'articulos_no_catalogo.xlsx'
+  }
+  if (Test-Path $salida) {
+    # Si el archivo esta abierto en Excel no se puede reemplazar: se guarda con la hora.
+    try { Remove-Item $salida -Force } catch { $salida = $salida -replace '\.xlsx$', ('_' + (Get-Date -Format 'HHmm') + '.xlsx') }
+  }
   $fsx = [IO.File]::Open($salida, [IO.FileMode]::CreateNew)
   try {
     $zip = New-Object IO.Compression.ZipArchive($fsx, [IO.Compression.ZipArchiveMode]::Create)
@@ -132,9 +185,12 @@ try {
 
   Write-Host ''
   Write-Host "LISTO: $salida" -ForegroundColor Green
+  Anotar ("OK: {0} de marcas del catalogo, {1} de otras marcas -> {2}" -f $deMarcas.Count, $otras.Count, $salida)
+  if ($Mensual) { try { Invoke-Item $salida } catch {} }
   exit 0
 }
 catch {
   Write-Host ("ERROR: " + $_.Exception.Message) -ForegroundColor Red
+  Anotar ("ERROR: " + $_.Exception.Message)
   exit 1
 }

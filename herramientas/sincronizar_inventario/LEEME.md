@@ -42,6 +42,8 @@ https://impohogar.github.io/catalogo-nevada-skalta-etc/
 | `desinstalar_tarea.ps1` | Quita la tarea programada. |
 | `administrar_clientes.bat` | Contraseñas de los clientes del catálogo: nueva temporal, alta, desactivar o reactivar. Ver `../acceso_clientes/LEEME.md`. |
 | `exportar_no_catalogo.bat` | Genera `articulos_no_catalogo.xlsx`: artículos con existencia en el sistema que no están en el catálogo (código, descripción, marca, cantidad; sin costos ni precios). |
+| `instalar_revision_mensual.bat` | Programa la **revisión mensual**: el día 1 de cada mes a las 9:00 a. m. genera y abre `Escritorio\Catalogo Nevada - pendientes\pendientes_AAAA-MM-DD.xlsx`. La hoja "Marcas del catalogo" trae lo de las marcas que ya están en el catálogo, y la hoja "Otras marcas" el resto (perfumería, artículos internos). Si ese día la PC estaba apagada, corre al encenderla. Al instalarla genera también el primer Excel. |
+| `quitar_revision_mensual.bat` | Quita la revisión mensual. |
 | `sincronizar_inventario.log` | Registro de cada ejecución (se crea solo). |
 
 ## Instalación rápida (un solo paso)
