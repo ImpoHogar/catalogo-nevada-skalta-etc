@@ -1608,5 +1608,20 @@ const PRODUCTS = [
   {"id":1605,"brand":"NEVADA","code":"7453130922958","name":"NEVADA MANTECA CORPORAL VANILLA SUGAR 48","categoria":"Cuidado corporal","img":"7453130922958.webp","dateAdded":"2026-12-08"},
   {"id":1606,"brand":"TREE HUT","code":"075371005251","name":"TREE HUT GOLDEN VANILLA 425G","categoria":"Cuidado corporal","img":"075371005251.webp","dateAdded":"2026-12-22"},
   {"id":1607,"brand":"TREE HUT","code":"075371005268","name":"TREE HUT PINK CHAMPAGNE 425G","categoria":"Cuidado corporal","img":"075371005268.webp","dateAdded":"2026-12-22"},
-  {"id":1608,"brand":"TREE HUT","code":"075371005275","name":"TREE HUT CINNAMAN DOLCE 425G","categoria":"Cuidado corporal","img":"075371005275.webp","dateAdded":"2026-12-22"}
+  {"id":1608,"brand":"TREE HUT","code":"075371005275","name":"TREE HUT CINNAMAN DOLCE 425G","categoria":"Cuidado corporal","img":"075371005275.webp","dateAdded":"2026-12-22"},
+  {"id":1609,"brand":"TREE HUT","code":"075371300417","name":"TH SUGAR SCRUB COTTON CANDY-BARBE A PAPA","categoria":"Cuidado corporal","img":"075371300417.webp","dateAdded":"2026-12-22"},
+  {"id":1610,"brand":"TREE HUT","code":"075371300486","name":"TH SUGAR SCRUB KARITE 510G","categoria":"Cuidado corporal","img":"075371300486.webp","dateAdded":"2026-12-22"},
+  {"id":1611,"brand":"TREE HUT","code":"075371300547","name":"TH SUGAR SCRUB PEACH SORBET-SORBET LA PE","categoria":"Cuidado corporal","img":"075371300547.webp","dateAdded":"2026-12-22"},
+  {"id":1612,"brand":"NEVADA","code":"7453130923290","name":"NEVADA BÁLSAMO LABIAL HIDRATANTE CEREZA","categoria":"Cuidado corporal","img":"7453130923290.webp","dateAdded":"2026-12-22"},
+  {"id":1613,"brand":"NEVADA","code":"7453130923313","name":"NEVADA BÁLSAMO LABIAL HIDRATANTE MANZANA","categoria":"Cuidado corporal","img":"7453130923313.webp","dateAdded":"2026-12-22"},
+  {"id":1614,"brand":"SKALA","code":"7897042018543","name":"CREMA SKALA 1000G DIVINO POTINHO","categoria":"Cabello y barbería","img":"7897042018543.webp","dateAdded":"2026-12-22"},
+  {"id":1615,"brand":"SKALA","code":"7897042018659","name":"CREMA SKALA 1000G MARACUJA E PATAUA","categoria":"Cabello y barbería","img":"7897042018659.webp","dateAdded":"2026-12-22"},
+  {"id":1616,"brand":"SKALA","code":"7897042019403","name":"KIT SHAMPOO + ACONDICIONADOR SKALA MARACUJA","categoria":"Cabello y barbería","img":"7897042019403.webp","dateAdded":"2026-12-22"},
+  {"id":1617,"brand":"SKALA","code":"7897042019779","name":"TRAT-SKALA STRAWBERRY 1000G","categoria":"Cabello y barbería","img":"7897042019779.webp","dateAdded":"2026-12-22"},
+  {"id":1618,"brand":"SKALA","code":"7897042019847","name":"CREMA SKALA 1000G FRUTASTICA COCONUT","categoria":"Cabello y barbería","img":"7897042019847.webp","dateAdded":"2026-12-22"},
+  {"id":1619,"brand":"ARGOM","code":"886540009372","name":"WT-6010BL SMARTWATCH NIÑOS K10 AZUL","categoria":"Tecnología","img":"886540009372.webp","dateAdded":"2026-12-22"},
+  {"id":1620,"brand":"ARGOM","code":"886540009389","name":"WT-6010PK SMARTWATCH NIÑOS K10 ROSA","categoria":"Tecnología","img":"886540009389.webp","dateAdded":"2026-12-22"},
+  {"id":1621,"brand":"ARGOM","code":"886540009785","name":"SP-3144BK SPEAKER RADYON X44 ARGOM WIRELESS","categoria":"Tecnología","img":"886540009785.webp","dateAdded":"2026-12-22"},
+  {"id":1622,"brand":"ARGOM","code":"886540009839","name":"AUDIFONO DIADEMA ARGOM USB + 3.5MM C/MIC","categoria":"Tecnología","img":"886540009839.webp","dateAdded":"2026-12-22"},
+  {"id":1623,"brand":"ARGOM","code":"886540009846","name":"SPEAKER ARGOM BLUETOOTH PORTATIL RGB","categoria":"Tecnología","img":"886540009846.webp","dateAdded":"2026-12-22"}
 ];

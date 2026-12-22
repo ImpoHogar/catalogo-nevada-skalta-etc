@@ -185,7 +185,8 @@ function placeCategory(p) {
 // Palabras que mandan sobre el orden normal de los tipos: "LIP LINER"
 // lleva LINER (ojos) y "SOFT BROWN - LIP SYRUP" lleva BROW, pero son labios.
 const TYPE_FIRST = {
-  maquillaje: [['Labios', ['LIP LINER', 'LIP SYRUP']]]
+  maquillaje: [['Labios', ['LIP LINER', 'LIP SYRUP']]],
+  'cuidado-corporal': [['Cuidado de labios', ['BALSAMO LABIAL', 'BÁLSAMO LABIAL']]]
 };
 
 function placeType(p, catId) {
