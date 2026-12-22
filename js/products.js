@@ -1605,5 +1605,8 @@ const PRODUCTS = [
   {"id":1602,"brand":"NEVADA","code":"7453130922934","name":"NEVADA MANTECA CORPORAL COTTON CANDY 250","categoria":"Cuidado corporal","img":"7453130922934.webp","dateAdded":"2026-12-08"},
   {"id":1603,"brand":"NEVADA","code":"7453130925942","name":"NEVADA CREMA CORPORAL CONFETTI BIRTHDAY","categoria":"Cuidado corporal","img":"7453130925942.webp","dateAdded":"2026-12-08"},
   {"id":1604,"brand":"NEVADA","code":"7453130925980","name":"NEVADA CREMA CORPORAL COOKIES AND CREAM","categoria":"Cuidado corporal","img":"7453130925980.webp","dateAdded":"2026-12-08"},
-  {"id":1605,"brand":"NEVADA","code":"7453130922958","name":"NEVADA MANTECA CORPORAL VANILLA SUGAR 48","categoria":"Cuidado corporal","img":"7453130922958.webp","dateAdded":"2026-12-08"}
+  {"id":1605,"brand":"NEVADA","code":"7453130922958","name":"NEVADA MANTECA CORPORAL VANILLA SUGAR 48","categoria":"Cuidado corporal","img":"7453130922958.webp","dateAdded":"2026-12-08"},
+  {"id":1606,"brand":"TREE HUT","code":"075371005251","name":"TREE HUT GOLDEN VANILLA 425G","categoria":"Cuidado corporal","img":"075371005251.webp","dateAdded":"2026-12-22"},
+  {"id":1607,"brand":"TREE HUT","code":"075371005268","name":"TREE HUT PINK CHAMPAGNE 425G","categoria":"Cuidado corporal","img":"075371005268.webp","dateAdded":"2026-12-22"},
+  {"id":1608,"brand":"TREE HUT","code":"075371005275","name":"TREE HUT CINNAMAN DOLCE 425G","categoria":"Cuidado corporal","img":"075371005275.webp","dateAdded":"2026-12-22"}
 ];
