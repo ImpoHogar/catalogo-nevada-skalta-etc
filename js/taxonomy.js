@@ -59,7 +59,7 @@ const CATEGORIES = [
     ['Afeitado',           ['AFEITAR', 'SHAVE']],
     ['Brumas corporales',  ['MIST', 'COLONIA']],
     ['Desodorantes',       ['DEO ']],
-    ['Exfoliantes',        ['EXFOLIANTE', 'SCRUB', 'SUNLIT GLOW MARACUJA']],
+    ['Exfoliantes',        ['EXFOLIANTE', 'SCRUB', 'SUNLIT GLOW MARACUJA', ' 425G']],
     ['Baño y ducha',       ['GEL', 'JABON', 'SHOWER', 'ESPUMOSO', 'MANOS']],
     ['Aceites corporales', ['ACEITE', 'OIL']],
     ['Cremas y mantequillas', ['CREMA', 'CREAM', 'BUTTER', 'BODY B', 'LOCION', 'LOTION', 'MTQ', 'SERUM', 'SERYM', 'BRIGHTEN', 'BALSAMO', 'BÁLSAMO', 'CRE,A', 'FIRMING', 'SMOOTH', 'HYDRAGLOW']]
